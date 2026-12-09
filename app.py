@@ -1,5 +1,7 @@
 from flask import Flask, render_template, request, send_file, redirect, url_for
 from urllib.parse import urlparse
+import socket
+import ipaddress
 from database import (
     init_db,
     save_scan,
@@ -13,9 +15,8 @@ from scanners.security_engine import run_security_audit
 from scanners.score_calculator import calculate_security_score
 from scanners.recommendations import generate_recommendations
 from scanners.pdf_generator import generate_pdf_report
-APPROVED_DOMAINS = {
-    "wevasai.netlify.app"
-}
+from scanners.safe_request import validate_public_url
+
 app = Flask(__name__)
 init_db()
 
@@ -31,26 +32,10 @@ def scan():
     if not website_url:
         return "Please enter a website URL.", 400
 
-    # Validate URL format
-    parsed_url = urlparse(website_url)
+    is_valid, error_message = validate_public_url(website_url)
 
-    if (
-        parsed_url.scheme.lower() not in ("http", "https")
-        or not parsed_url.hostname
-        or parsed_url.username
-        or parsed_url.password
-    ):
-        return "Please enter a valid HTTP or HTTPS URL.", 400
-
-    # Check approved testing domain
-    hostname = parsed_url.hostname.lower().rstrip(".")
-
-    if hostname not in APPROVED_DOMAINS:
-        return (
-            "This website is outside the approved testing scope.",
-            403
-        )
-
+    if not is_valid:
+        return error_message, 400
     # Run security audit
     results = run_security_audit(website_url)
     score_data = calculate_security_score(results)
@@ -79,10 +64,10 @@ def download_report():
     if not website_url:
         return "Website URL is required", 400
 
-    parsed_url = urlparse(website_url)
+    is_valid, error_message = validate_public_url(website_url)
 
-    if parsed_url.scheme not in ("http", "https") or not parsed_url.hostname:
-        return "Invalid website URL", 400
+    if not is_valid:
+             return error_message, 400
 
     results = run_security_audit(website_url)
     score_data = calculate_security_score(results)

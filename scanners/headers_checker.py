@@ -1,5 +1,5 @@
-
 import requests
+from scanners.safe_request import safe_get
 
 
 SECURITY_HEADERS = {
@@ -28,11 +28,7 @@ def check_headers(url):
     results = []
 
     try:
-        response = requests.get(
-            url,
-            timeout=10,
-            allow_redirects=True
-        )
+        response = safe_get(url, timeout=10)
 
         for header, description in SECURITY_HEADERS.items():
 

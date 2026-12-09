@@ -1,10 +1,9 @@
-
 import requests
 from urllib.parse import urlparse, urlunparse
+from scanners.safe_request import safe_get
 
 
 def check_https(url):
-
     result = {
         "name": "HTTPS Security",
         "status": "Unknown",
@@ -20,66 +19,36 @@ def check_https(url):
         if not parsed_url.hostname:
             raise ValueError("Invalid website URL.")
 
-        # Check HTTPS availability
-        https_url = urlunparse(
-            parsed_url._replace(scheme="https")
-        )
+        https_url = urlunparse(parsed_url._replace(scheme="https"))
 
-        https_response = requests.get(
-            https_url,
-            timeout=10,
-            allow_redirects=True
-        )
-
-        final_https_scheme = urlparse(
-            https_response.url
-        ).scheme.lower()
+        https_response = safe_get(https_url)
+        final_https_scheme = urlparse(https_response.url).scheme.lower()
 
         if final_https_scheme != "https":
             result["status"] = "Fail"
-            result["message"] = (
-                "Website does not maintain a secure HTTPS connection."
-            )
+            result["message"] = "Website does not maintain a secure HTTPS connection."
             return result
 
         result["https_available"] = True
 
-        # Check HTTP-to-HTTPS redirection
-        http_url = urlunparse(
-            parsed_url._replace(scheme="http")
-        )
+        http_url = urlunparse(parsed_url._replace(scheme="http"))
 
-        http_response = requests.get(
-            http_url,
-            timeout=10,
-            allow_redirects=True
-        )
-
-        final_http_scheme = urlparse(
-            http_response.url
-        ).scheme.lower()
+        http_response = safe_get(http_url)
+        final_http_scheme = urlparse(http_response.url).scheme.lower()
 
         result["redirect_url"] = http_response.url
 
         if final_http_scheme == "https":
             result["http_redirect"] = True
             result["status"] = "Pass"
-            result["message"] = (
-                "HTTPS is available and HTTP traffic "
-                "successfully redirects to HTTPS."
-            )
+            result["message"] = "HTTPS is available and HTTP traffic successfully redirects to HTTPS."
         else:
             result["status"] = "Warning"
-            result["message"] = (
-                "HTTPS is available, but HTTP traffic "
-                "does not redirect to HTTPS."
-            )
+            result["message"] = "HTTPS is available, but HTTP traffic does not redirect to HTTPS."
 
     except requests.exceptions.SSLError:
         result["status"] = "Fail"
-        result["message"] = (
-            "SSL certificate verification failed."
-        )
+        result["message"] = "SSL certificate verification failed."
 
     except (requests.exceptions.RequestException, ValueError) as error:
         result["status"] = "Error"

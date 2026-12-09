@@ -1,5 +1,6 @@
 
 import requests
+from scanners.safe_request import safe_get
 
 
 def check_cookies(url):
@@ -7,11 +8,7 @@ def check_cookies(url):
     results = []
 
     try:
-        response = requests.get(
-            url,
-            timeout=10,
-            allow_redirects=True
-        )
+        response = safe_get(url, timeout=10)
 
         cookies = response.cookies
 

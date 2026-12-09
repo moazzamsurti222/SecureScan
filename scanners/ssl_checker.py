@@ -1,13 +1,13 @@
-
 import certifi
 import ssl
 import socket
+
 from datetime import datetime, timezone
 from urllib.parse import urlparse
+from scanners.safe_request import validate_public_url
 
 
 def check_ssl(url):
-
     result = {
         "name": "SSL Certificate",
         "status": "Unknown",
@@ -19,10 +19,12 @@ def check_ssl(url):
     }
 
     try:
-        hostname = urlparse(url).hostname
+        is_valid, error_message = validate_public_url(url)
 
-        if not hostname:
-            raise ValueError("Invalid website URL")
+        if not is_valid:
+            raise ValueError(error_message)
+
+        hostname = urlparse(url).hostname
 
         context = ssl.create_default_context(
             cafile=certifi.where()
@@ -33,8 +35,7 @@ def check_ssl(url):
         ) as connection:
 
             with context.wrap_socket(
-                connection,
-                server_hostname=hostname
+                connection, server_hostname=hostname
             ) as secure_socket:
 
                 certificate = secure_socket.getpeercert()
@@ -48,9 +49,7 @@ def check_ssl(url):
 
         current_date = datetime.now(timezone.utc)
 
-        days_remaining = (
-            expiry_date - current_date
-        ).days
+        days_remaining = (expiry_date - current_date).days
 
         issuer_parts = certificate.get("issuer", [])
 
@@ -66,39 +65,23 @@ def check_ssl(url):
         result["days_remaining"] = days_remaining
 
         if days_remaining < 0:
-
             result["status"] = "Fail"
             result["message"] = "SSL certificate has expired."
-            result["recommendation"] = (
-                "Renew the SSL certificate immediately."
-            )
+            result["recommendation"] = "Renew the SSL certificate immediately."
 
         elif days_remaining <= 30:
-
             result["status"] = "Warning"
-            result["message"] = (
-                "SSL certificate is expiring soon."
-            )
-            result["recommendation"] = (
-                "Renew the SSL certificate before it expires."
-            )
+            result["message"] = "SSL certificate is expiring soon."
+            result["recommendation"] = "Renew the SSL certificate before it expires."
 
         else:
-
             result["status"] = "Pass"
-            result["message"] = (
-                "SSL certificate is currently valid."
-            )
-            result["recommendation"] = (
-                "Continue monitoring the certificate expiry date."
-            )
+            result["message"] = "SSL certificate is currently valid."
+            result["recommendation"] = "Continue monitoring the certificate expiry date."
 
     except (OSError, ValueError, ssl.SSLError, KeyError) as error:
-
         result["status"] = "Error"
         result["message"] = str(error)
-        result["recommendation"] = (
-            "Check the website URL and SSL certificate configuration."
-        )
+        result["recommendation"] = "Check the website URL and SSL certificate configuration."
 
     return result

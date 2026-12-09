@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Scans | SecureScan</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<main class="report-container">
+
+    <section class="report-card comparison-card">
+
+        <h1>Compare Security Scans</h1>
+
+        <p>Select two previous scans to compare their security performance.</p>
+
+        {% if scans|length >= 2 %}
+
+        <form action="{{ url_for('compare_results') }}"
+              method="POST">
+
+            <div class="comparison-select-group">
+
+                <label for="scan1">Previous Scan</label>
+
+                <select name="scan1" id="scan1" required>
+                    <option value="">Select previous scan</option>
+
+                    {% for scan in scans %}
+                    <option value="{{ scan.id }}">
+                        {{ scan.website }} |
+                        {{ scan.scanned_at }} |
+                        {{ scan.score }}/100
+                    </option>
+                    {% endfor %}
+                </select>
+
+            </div>
+
+            <div class="comparison-select-group">
+
+                <label for="scan2">Latest Scan</label>
+
+                <select name="scan2" id="scan2" required>
+                    <option value="">Select latest scan</option>
+
+                    {% for scan in scans %}
+                    <option value="{{ scan.id }}">
+                        {{ scan.website }} |
+                        {{ scan.scanned_at }} |
+                        {{ scan.score }}/100
+                    </option>
+                    {% endfor %}
+                </select>
+
+            </div>
+
+            <button type="submit" class="compare-btn">
+                Compare Scans
+            </button>
+
+        </form>
+
+        {% else %}
+
+        <p>You need at least two saved scans to compare.</p>
+
+        {% endif %}
+
+        <a href="{{ url_for('history') }}"
+           class="history-back-btn">
+            Back to Scan History
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

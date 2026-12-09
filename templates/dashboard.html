@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Report | SecureScan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">♡ SecureScan</a>
+            <span class="nav-subtitle">Security Audit Report</span>
+        </div>
+    </nav>
+
+    <main class="report-container">
+
+        <section class="report-hero">
+            <span class="badge">SECURITY AUDIT COMPLETED</span>
+            <h1>Security <span>Report</span></h1>
+            <p class="website-name">Website: {{ website }}</p>
+        </section>
+
+        <section class="report-card score-card">
+            <h2>Overall Security Score</h2>
+
+            <div class="score-number">
+                {{ "%.1f"|format(score_data.score) }}<span>/100</span>
+            </div>
+
+            <div class="score-grade grade-{{ score_data.grade|lower }}">
+                Security Grade: {{ score_data.grade }}
+            </div>
+
+            <div class="score-bar"
+                 role="progressbar"
+                 aria-label="Overall security score"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="{{ score_data.score }}">
+                <div class="score-fill" data-score="{{ score_data.score }}"></div>
+            </div>
+
+            <p class="score-description">
+                Your website's security assessment score.
+            </p>
+        </section>
+          <section class="report-card recommendations-card">
+    <h2>Security Recommendations</h2>
+
+    {% if recommendations %}
+        {% for item in recommendations %}
+            <div class="recommendation-item">
+                <div class="recommendation-heading">
+                    <h3>{{ item.title }}</h3>
+                    <span class="priority {{ item.priority|lower }}">
+                        {{ item.priority }} Priority
+                    </span>
+                </div>
+
+                <p>{{ item.description }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No recommendations available.</p>
+    {% endif %}
+</section>
+
+<section class="report-card download-card">
+    <h2>Download Your Security Report</h2>
+    <p>Save your complete website security audit as a PDF.</p>
+
+    <form action="{{ url_for('download_report') }}" method="POST">
+        <input type="hidden" name="website" value="{{ website }}">
+
+        <button type="submit" class="download-btn">
+            Download PDF Report
+        </button>
+    </form>
+</section>
+
+<section class="report-card">
+    <h2>HTTPS Security</h2>
+
+    <div class="result-status {{ results.https.status|lower }}">
+        Overall Status: {{ results.https.status }}
+    </div>
+
+    <p>
+        <strong>HTTPS Availability:</strong>
+        <span class="result-status {{ 'pass' if results.https.https_available else 'fail' }}">
+            {{ 'Pass' if results.https.https_available else 'Fail' }}
+        </span>
+    </p>
+
+    <p>
+        <strong>HTTP-to-HTTPS Redirect:</strong>
+        <span class="result-status {{ 'pass' if results.https.http_redirect else 'warning' }}">
+            {{ 'Pass' if results.https.http_redirect else 'Warning' }}
+        </span>
+    </p>
+
+    {% if results.https.redirect_url %}
+        <p>
+            <strong>Final Redirect URL:</strong>
+            {{ results.https.redirect_url }}
+        </p>
+    {% endif %}
+
+    <p>{{ results.https.message }}</p>
+</section>
+
+<section class="report-card">
+    <h2>SSL Certificate</h2>
+
+    <div class="result-status {{ results.ssl.status|lower }}">
+        Status: {{ results.ssl.status }}
+    </div>
+
+    {% if results.ssl.issuer %}
+        <p>
+            <strong>Issuer:</strong>
+            {{ results.ssl.issuer }}
+        </p>
+    {% endif %}
+
+    {% if results.ssl.expiry %}
+        <p>
+            <strong>Expiry:</strong>
+            {{ results.ssl.expiry }}
+        </p>
+    {% endif %}
+
+    {% if results.ssl.days_remaining is not none %}
+        <p>
+            <strong>Days Remaining:</strong>
+
+            {% if results.ssl.days_remaining < 0 %}
+                <span style="color: #ff5555;">
+                    Expired {{ results.ssl.days_remaining|abs }} days ago
+                </span>
+            {% elif results.ssl.days_remaining <= 30 %}
+                <span style="color: #ffb020;">
+                    {{ results.ssl.days_remaining }} days
+                </span>
+            {% else %}
+                <span style="color: #22c55e;">
+                    {{ results.ssl.days_remaining }} days
+                </span>
+            {% endif %}
+        </p>
+    {% endif %}
+
+    <p>{{ results.ssl.message }}</p>
+
+    {% if results.ssl.recommendation %}
+        <p>
+            <strong>Recommendation:</strong>
+            {{ results.ssl.recommendation }}
+        </p>
+    {% endif %}
+</section>
+
+        <section class="report-card">
+            <h2>Security Headers</h2>
+
+            {% for item in results.headers %}
+                <div class="result-item">
+                    <h3>{{ item.header }}</h3>
+                    <div class="result-status {{ item.status|lower }}">
+                        Status: {{ item.status }}
+                    </div>
+                    <p>{{ item.message }}</p>
+
+                    {% if item.description %}
+                        <p class="description">{{ item.description }}</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p>No security-header results are available.</p>
+            {% endfor %}
+        </section>
+
+        <section class="report-card">
+            <h2>Cookie Security</h2>
+
+            {% if results.cookies is mapping %}
+                <div class="result-item">
+                    <h3>{{ results.cookies.cookie }}</h3>
+                    <div class="result-status {{ results.cookies.status|lower }}">
+                        Status: {{ results.cookies.status }}
+                    </div>
+                    <p>{{ results.cookies.message }}</p>
+                </div>
+            {% else %}
+                {% for cookie in results.cookies %}
+                    <div class="result-item">
+                        <h3>{{ cookie.cookie }}</h3>
+                        <div class="result-status {{ cookie.status|lower }}">
+                            Status: {{ cookie.status }}
+                        </div>
+                        <p>{{ cookie.message }}</p>
+                    </div>
+                {% else %}
+                    <p>No cookie results are available.</p>
+                {% endfor %}
+            {% endif %}
+        </section>
+
+        <div class="back-button-container">
+            <a href="/" class="back-button">← Scan Another Website</a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>SecureScan | Website Security Audit &amp; Configuration Checker</p>
+    </footer>
+
+</body>
+</html>

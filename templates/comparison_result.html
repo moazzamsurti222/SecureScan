@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparison Results | SecureScan</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<main class="report-container">
+
+    <section class="report-card">
+
+        <h1>Security Comparison Results</h1>
+
+        <p>Website: {{ scan1.website }}</p>
+
+        <div class="comparison-grid">
+
+            <div class="comparison-box">
+                <h2>Previous Scan</h2>
+                <h1>{{ scan1.score }}/100</h1>
+                <p>Grade: {{ scan1.grade }}</p>
+                <small>{{ scan1.scanned_at }}</small>
+            </div>
+
+            <div class="comparison-box">
+                <h2>Latest Scan</h2>
+                <h1>{{ scan2.score }}/100</h1>
+                <p>Grade: {{ scan2.grade }}</p>
+                <small>{{ scan2.scanned_at }}</small>
+            </div>
+
+        </div>
+
+        <div class="comparison-summary">
+
+            <h2>Security Score Difference</h2>
+
+            <h1>{{ "%+d"|format(score_difference) }} Points</h1>
+
+            <h3>{{ comparison_status }}</h3>
+
+        </div>
+
+<div class="comparison-statistics">
+
+    <div class="stat-card improved-card">
+        <h3>Improved</h3>
+        <h1>{{ improved_count }}</h1>
+        <p>Security checks improved</p>
+    </div>
+
+    <div class="stat-card declined-card">
+        <h3>Declined</h3>
+        <h1>{{ declined_count }}</h1>
+        <p>Security checks weakened</p>
+    </div>
+
+    <div class="stat-card unchanged-card">
+        <h3>Unchanged</h3>
+        <h1>{{ unchanged_count }}</h1>
+        <p>Security checks unchanged</p>
+    </div>
+
+</div>
+
+<div class="detailed-comparison">
+
+    <h2>Detailed Security Comparison</h2>
+
+    <table class="security-comparison-table">
+
+        <thead>
+            <tr>
+                <th>Security Check</th>
+                <th>Previous Scan</th>
+                <th>Latest Scan</th>
+                <th>Result</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for category, details in detailed_comparison.items() %}
+            <tr>
+                <td>{{ category|upper }}</td>
+
+                <td>
+                    Pass: {{ details.previous.Pass }} |
+                    Warning: {{ details.previous.Warning }} |
+                    Fail: {{ details.previous.Fail }}
+                </td>
+
+                <td>
+                    Pass: {{ details.latest.Pass }} |
+                    Warning: {{ details.latest.Warning }} |
+                    Fail: {{ details.latest.Fail }}
+                </td>
+
+                <td>
+                    <span class="change-status {{ details.change|lower|replace(' ', '-') }}">
+                        {{ details.change }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+    </table>
+
+</div>
+
+        <a href="{{ url_for('compare_scans') }}"
+           class="history-back-btn">
+            Compare Again
+        </a>
+
+        <a href="{{ url_for('history') }}"
+           class="history-back-btn">
+            Back to History
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

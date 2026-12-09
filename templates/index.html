@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureScan | Website Security Audit</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+ <nav class="navbar">
+    <div class="logo">◉ SecureScan</div>
+
+    <span class="nav-label">Website Security Auditor</span>
+
+    <a href="{{ url_for('history') }}" class="history-link">
+        View Scan History
+    </a>
+</nav>
+    <main class="container">
+
+        <section class="hero">
+            <span class="tag">WEBSITE SECURITY ANALYSIS</span>
+
+            <h1>Check Your Website's <span>Security</span></h1>
+
+            <p>
+                Analyse website security configurations,
+                identify weaknesses and receive recommendations.
+            </p>
+
+            <form class="scan-form" id="scanForm" method="POST"
+            action="/scan">
+                <input
+                    type="url"
+                    id="websiteUrl"
+                    name="url"
+                    placeholder="https://example.com"
+                    required
+               >
+
+                <button type="submit">Scan Website →</button>
+            </form>
+
+            <p class="notice">
+                Only scan websites you own or have permission to assess.
+            </p>
+        </section>
+
+        <section class="features">
+
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>HTTPS Security</h3>
+                <p>Check secure website connections.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📜</div>
+                <h3>SSL Certificate</h3>
+                <p>Inspect certificate information.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>Security Headers</h3>
+                <p>Evaluate important HTTP headers.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Security Reports</h3>
+                <p>View findings and recommendations.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        SecureScan | Website Security Audit & Configuration Checker
+    </footer>
+
+</body>
+</html>
